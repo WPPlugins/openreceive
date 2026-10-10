@@ -1,0 +1,362 @@
+<?php
+declare(strict_types=1);
+namespace OpenReceive\WP;
+defined('ABSPATH') || exit;
+
+use OpenReceive\WP\Vendor\Nyholm\Psr7\ServerRequest;
+use OpenReceive\WP\Vendor\OpenReceive\Nwc\NostrPhpNwcReceiveClient;
+use OpenReceive\WP\Vendor\OpenReceive\Server\Engine;
+use OpenReceive\WP\Vendor\OpenReceive\Server\Psr15Handler;
+use OpenReceive\WP\Vendor\OpenReceive\Server\RequestHandler;
+use OpenReceive\WP\Vendor\OpenReceive\Server\Service;
+use OpenReceive\WP\Vendor\OpenReceive\Storage\PaymentsSchema;
+use OpenReceive\WP\Vendor\OpenReceive\Storage\SqlPaymentRepository;
+use OpenReceive\WP\Vendor\OpenReceive\Swap\SwapProvider;
+
+final class Plugin
+{
+    public const INSTALLED_OPTION = 'openreceive_installed_version';
+    private const HOSTING_URL = 'https://openreceive.org/guides/wordpress-hosting';
+
+    private static ?Engine $engine = null;
+
+    public static function activate(bool $network = false): void
+    {
+        if ($network && is_multisite()) {
+            foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $id) {
+                switch_to_blog($id);
+                try { self::install(); } finally { restore_current_blog(); }
+            }
+        } else { self::install(); }
+        // Activation never blocks. WP-CLI has no Plugins screen to show the notice.
+        if (defined('WP_CLI') && WP_CLI && self::missingRequirements() !== []) {
+            \WP_CLI::warning(self::requirementsMessage(self::missingRequirements()) . ' See ' . self::HOSTING_URL);
+        }
+    }
+
+    /**
+     * Creates the tables on activation, and again on the first load after an
+     * update or once a missing requirement is fixed. The statements are
+     * idempotent. A failure leaves the version marker unset, so the next load
+     * retries and Doctor reports the schema.
+     */
+    public static function install(): void
+    {
+        global $wpdb;
+        if (self::missingRequirements() !== []) { return; }
+        try {
+            $db = new WpdbConnection($wpdb);
+            foreach (PaymentsSchema::statements('mysql', $wpdb->prefix . 'openreceive_payments', $wpdb->prefix . 'openreceive_meta') as $sql) {
+                // MySQL's server default may be MyISAM; settlement needs transactions.
+                if (str_starts_with($sql, 'CREATE TABLE')) { $sql .= ' ENGINE=InnoDB ' . $wpdb->get_charset_collate(); }
+                $db->execute($sql);
+            }
+            update_option(self::INSTALLED_OPTION, OPENRECEIVE_PLUGIN_VERSION, true);
+        } catch (\Throwable) { /* Doctor reports the missing schema. */ }
+    }
+
+    /**
+     * What this site lacks to run OpenReceive; empty when it can run. Hosts
+     * such as WordPress Playground lack all of it, so the plugin activates,
+     * stays idle and says why instead of failing. Boot calls this before
+     * `init`, so it answers keys and requirementsMessage() translates them.
+     *
+     * @return list<string>
+     */
+    public static function missingRequirements(): array
+    {
+        return array_keys(array_filter([
+            '64-bit' => PHP_INT_SIZE < 8,
+            'gmp' => !extension_loaded('gmp'),
+            'sodium' => !extension_loaded('sodium'),
+            // The SQLite Database Integration drop-in defines DB_ENGINE.
+            'mysql' => defined('DB_ENGINE') && DB_ENGINE === 'sqlite',
+        ]));
+    }
+
+    /** @param list<string> $missing keys from missingRequirements() */
+    public static function requirementsMessage(array $missing): string
+    {
+        $phrases = [
+            '64-bit' => __('64-bit PHP', 'openreceive'),
+            'gmp' => __('the PHP GMP extension', 'openreceive'),
+            'sodium' => __('the PHP sodium extension', 'openreceive'),
+            'mysql' => __('a MySQL or MariaDB database', 'openreceive'),
+        ];
+        /* translators: %s: the missing requirements, such as "the PHP GMP extension and the PHP sodium extension". */
+        return sprintf(__('OpenReceive is not running: this site needs %s.', 'openreceive'), wp_sprintf('%l', array_map(static fn (string $key): string => $phrases[$key], $missing)));
+    }
+
+    /**
+     * Admin notices appear only where a merchant manages OpenReceive: the
+     * Plugins screen and WooCommerce settings. $message returns escaped
+     * HTML, or null when there is nothing to report.
+     */
+    private static function notice(string $capability, callable $message): void
+    {
+        add_action('admin_notices', static function () use ($capability, $message): void {
+            $screen = get_current_screen();
+            if ($screen === null || !in_array($screen->id, ['plugins', 'woocommerce_page_wc-settings'], true) || !current_user_can($capability)) { return; }
+            $html = $message();
+            if ($html !== null) { echo '<div class="notice notice-error"><p>' . wp_kses_post($html) . '</p></div>'; }
+        });
+    }
+
+    public static function deactivate(bool $network = false): void
+    {
+        if ($network && is_multisite()) {
+            foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $id) {
+                switch_to_blog($id);
+                try { self::deactivate(); } finally { restore_current_blog(); }
+            }
+        } elseif (function_exists('as_unschedule_all_actions')) {
+            as_unschedule_all_actions('openreceive_reconcile', [], 'openreceive');
+        }
+    }
+
+    public static function boot(): void
+    {
+        if (defined('WP_CLI') && WP_CLI) {
+            \WP_CLI::add_command('openreceive configure', [new Cli(), 'configure']);
+            \WP_CLI::add_command('openreceive doctor', [new Cli(), 'doctor']);
+        }
+        $missing = self::missingRequirements();
+        if ($missing !== []) {
+            self::notice('activate_plugins', static fn (): string => esc_html(self::requirementsMessage($missing))
+                . ' <a href="' . esc_url(self::HOSTING_URL) . '">' . esc_html__('WordPress hosting requirements', 'openreceive') . '</a>');
+            return;
+        }
+        if (get_option(self::INSTALLED_OPTION) !== OPENRECEIVE_PLUGIN_VERSION) { self::install(); }
+        if (!class_exists('WC_Payment_Gateway')) {
+            self::notice('activate_plugins', static fn (): string => esc_html__('OpenReceive needs WooCommerce installed and active.', 'openreceive'));
+            return;
+        }
+        // Reject unsupported secret writes before WooCommerce mutates any settings.
+        add_filter('rest_pre_dispatch', static function ($result, $server, $request) {
+            if (in_array($request->get_method(), ['POST', 'PUT', 'PATCH'], true)
+                && preg_match('#^/wc/v[0-9]+/payment_gateways/openreceive/?$#', $request->get_route())) {
+                $settings = $request->get_param('settings');
+                if (is_array($settings) && array_intersect(array_keys($settings), array_keys(Secrets::FIELDS)) !== []) {
+                    return new \WP_Error('openreceive_credentials_cli_required', 'Use wp openreceive configure with stdin, or the OpenReceive admin settings form, to change encrypted credentials.', ['status' => 400]);
+                }
+            }
+            return $result;
+        }, 10, 3);
+        add_filter('woocommerce_payment_gateways', static function (array $gateways): array { $gateways[] = Gateway::class; return $gateways; });
+        add_action('rest_api_init', [self::class, 'routes']);
+        self::notice('manage_woocommerce', static function (): ?string {
+            if ((get_option('woocommerce_openreceive_settings', [])['enabled'] ?? 'no') !== 'yes') { return null; }
+            try {
+                self::repository();
+                self::engine()->service()->listRates(['currencies' => [get_woocommerce_currency()]]);
+                return null;
+            } catch (\Throwable) {
+                return esc_html__('OpenReceive is unavailable. Check its Doctor panel for wallet permissions, database schema and a working price feed for the store currency.', 'openreceive');
+            }
+        });
+        add_action('template_redirect', [Gateway::class, 'prepareReceipt']);
+        add_action('woocommerce_blocks_loaded', static function (): void {
+            add_action('woocommerce_blocks_payment_method_type_registration', static function ($registry): void { $registry->register(new BlocksIntegration()); });
+        });
+        add_action('action_scheduler_init', static function (): void {
+            if (!as_has_scheduled_action('openreceive_reconcile', [], 'openreceive')) {
+                as_schedule_recurring_action(time() + 60, 60, 'openreceive_reconcile', [], 'openreceive', true);
+            }
+        });
+        add_action('openreceive_reconcile', [self::class, 'reconcile']);
+        add_action('wp_initialize_site', static function ($site): void {
+            if (is_plugin_active_for_network(plugin_basename(OPENRECEIVE_PLUGIN_FILE))) {
+                switch_to_blog($site->blog_id);
+                try { self::install(); } finally { restore_current_blog(); }
+            }
+        }, 20);
+        if (defined('WP_CLI') && WP_CLI) {
+            \WP_CLI::add_command('openreceive reconcile', static function (): void { self::reconcile(); \WP_CLI::success('Reconciliation complete.'); });
+            \WP_CLI::add_command('openreceive notifications', static function (): void { self::engine()->notificationsWorker()->run(); });
+            \WP_CLI::add_command('openreceive test-invoice', [new Cli(), 'test_invoice']);
+        }
+    }
+
+    public static function resetEngine(): void { self::$engine = null; }
+
+    /**
+     * The fake wallet behind the repository's Docker tests. Release archives
+     * omit DemoWallet, so on a store the constant alone enables nothing.
+     */
+    public static function testkit(): bool
+    {
+        return defined('OPENRECEIVE_DEMO_WALLET') && OPENRECEIVE_DEMO_WALLET === 'testkit' && class_exists(DemoWallet::class);
+    }
+
+    public static function repository(): SqlPaymentRepository
+    {
+        global $wpdb;
+        $repo = new SqlPaymentRepository(new WpdbConnection($wpdb), null, $wpdb->prefix . 'openreceive_payments', $wpdb->prefix . 'openreceive_meta');
+        // Fail closed also for missing/corrupt schema markers, not just newer schemas.
+        $version = $repo->meta()->storedSchemaVersion();
+        if ($version !== PaymentsSchema::SCHEMA_VERSION) { throw new \RuntimeException('OpenReceive tables are missing or from another plugin version. Check that the WordPress database user can create tables, then reload this page.'); }
+        return $repo;
+    }
+
+    /**
+     * PHP builds the service on every request, and its receive-only preflight
+     * is a relay round trip (`get_info`), so requests reuse the last live
+     * answer for ten minutes (Laravel's CachedWalletInfo does the same).
+     * Saving settings and doctor pass $live and always ask the wallet. The
+     * entry is keyed to the code, so a new code is never served stale info.
+     */
+    public static function service(?array $settings = null, bool $live = true): Service
+    {
+        if (self::testkit()) { return DemoWallet::service(); }
+        $env = Secrets::environment($settings);
+        $currencies = [get_woocommerce_currency()];
+        $key = static fn (): string => hash_hmac('sha256', trim($env['NWC_URI']), wp_salt('auth'));
+        $cached = $live ? false : get_transient('openreceive_wallet_info');
+        if (is_array($cached) && ($cached['key'] ?? null) === $key()) {
+            $client = new NostrPhpNwcReceiveClient(trim($env['NWC_URI']));
+            $client->primeInfo($cached['info']);
+            return new Service($client, priceCurrencies: $currencies, env: $env, http: new WpHttpTransport());
+        }
+        $service = Service::fromEnvironment($env, $currencies, http: new WpHttpTransport());
+        set_transient('openreceive_wallet_info', ['key' => $key(), 'info' => $service->nwcClient()->preflight()], 10 * MINUTE_IN_SECONDS);
+        return $service;
+    }
+
+    public static function engine(): Engine
+    {
+        if (self::$engine === null) {
+            $settings = get_option('woocommerce_openreceive_settings', []);
+            self::$engine = new Engine(new OrderHost(), self::repository(), self::service(live: false),
+                rateLimiting: ($settings['rate_limiting'] ?? 'no') === 'yes',
+                clientIp: static fn (): ?string => isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : null,
+                prefix: '/openreceive/v1');
+        }
+        return self::$engine;
+    }
+
+    public static function reconcile(): void
+    {
+        // Repair does not need a working wallet connection.
+        OrderHost::repair();
+        // Before a wallet is configured there is nothing to scan, and the scheduled run must not fail every minute.
+        if (Secrets::environment()['NWC_URI'] === '' && !self::testkit()) { return; }
+        self::engine()->maybeReconcile();
+        OrderHost::repair();
+    }
+
+    public static function routes(): void
+    {
+        // Register all methods so the canonical handler returns its own 405.
+        // These are the payer's checkout routes, used by guests with no
+        // WordPress account, so the REST permission check is open. The handler
+        // authorizes every request against the order it names, through
+        // OrderHost::authorize: the logged-in customer, the WooCommerce
+        // session, or a signed cookie issued after the order key was verified.
+        foreach (Psr15Handler::KNOWN_PATHS as $path) {
+            register_rest_route('openreceive/v1', $path . '/?', [
+                'methods' => \WP_REST_Server::ALLMETHODS, 'permission_callback' => '__return_true',
+                'callback' => [self::class, 'dispatch'],
+            ]);
+        }
+        if (self::testkit()) { DemoWallet::routes(); }
+    }
+
+    public static function dispatch(\WP_REST_Request $request): \WP_REST_Response
+    {
+        try {
+            $uri = 'http://localhost' . $request->get_route();
+            $query = http_build_query($request->get_query_params());
+            if ($query !== '') { $uri .= '?' . $query; }
+            $headers = [];
+            foreach ($request->get_headers() as $key => $values) { $headers[str_replace('_', '-', $key)] = $values; }
+            $psr = (new ServerRequest($request->get_method(), $uri, $headers, $request->get_body()))
+                ->withAttribute(RequestHandler::HOST_REQUEST_ATTRIBUTE, $request);
+            OrderHost::repair();
+            $response = self::engine()->psr15Handler()->handle($psr);
+            OrderHost::repair();
+            $result = new \WP_REST_Response(json_decode((string) $response->getBody(), true), $response->getStatusCode());
+            foreach ($response->getHeaders() as $key => $values) { $result->header($key, implode(', ', $values)); }
+            $result->header('Cache-Control', 'no-store');
+            return $result;
+        } catch (\Throwable $error) {
+            $requestId = 'req_' . wp_generate_uuid4();
+            // The payer gets a generic 503; the merchant finds the redacted reason under WooCommerce → Status → Logs.
+            wc_get_logger()->error($requestId . ' ' . $request->get_route() . ' unavailable: ' . (new \ReflectionClass($error))->getShortName() . ': ' . Configuration::errorMessage($error), ['source' => 'openreceive']);
+            return new \WP_REST_Response(['code' => 'UNAVAILABLE', 'message' => 'Payment service is unavailable. Ask the merchant to check OpenReceive settings.', 'request_id' => $requestId], 503, ['Cache-Control' => 'no-store']);
+        }
+    }
+
+    public static function diagnostics(): array { return self::diagnosticReport()['lines']; }
+
+    /** Doctor's swap check: the provider must answer with at least one asset checkout can offer. */
+    public static function swapProviderStatus(SwapProvider $provider): string
+    {
+        try {
+            $catalog = $provider->payInAssetCatalog();
+        } catch (\Throwable $error) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Doctor text is plain for WP-CLI; the Doctor panel escapes each line when it prints HTML.
+            throw new \RuntimeException('did not answer (' . Configuration::errorMessage($error) . '). Checkout offers no swaps through it; check its LSC code.');
+        }
+        $offered = array_filter($catalog, static fn (array $row): bool => ($row['available'] ?? true) !== false);
+        if ($offered === []) { throw new \RuntimeException('answered with no available assets. Checkout offers no swaps through it.'); }
+        return sprintf('answered, %d of %d assets available', count($offered), count($catalog));
+    }
+
+    public static function diagnosticReport(): array
+    {
+        global $wpdb;
+        $lines = [];
+        $ok = true;
+        $check = static function (string $name, callable $probe) use (&$lines, &$ok): void {
+            try { $lines[] = $name . ': ' . $probe(); }
+            catch (\Throwable $error) { $ok = false; $lines[] = $name . ': FAILED — ' . Configuration::errorMessage($error); }
+        };
+        $check('WooCommerce', static function (): string {
+            if (!class_exists('WC_Payment_Gateway')) { throw new \RuntimeException('Install and activate WooCommerce.'); }
+            return 'active';
+        });
+        $check('Requirements', static function (): string {
+            $missing = self::missingRequirements();
+            if ($missing !== []) {
+                $runtimes = array_diff($missing, ['mysql']) !== [] ? ' The web PHP and the WP-CLI PHP both need them.' : '';
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Doctor text is plain for WP-CLI; the Doctor panel escapes each line when it prints HTML.
+                throw new \RuntimeException(self::requirementsMessage($missing) . $runtimes . ' See ' . self::HOSTING_URL);
+            }
+            return '64-bit PHP with GMP and sodium';
+        });
+        $check('Credentials', static function () use (&$lines): string {
+            foreach (Secrets::environment() as $name => $value) {
+                if ($name === 'NWC_URI' || str_starts_with($name, 'LSC_')) { $lines[] = $name . ': ' . ($value === '' ? 'unset' : 'set'); }
+            }
+            if (Secrets::environment()['NWC_URI'] === '' && !self::testkit()) { throw new \RuntimeException('NWC_URI is not set. Run wp openreceive configure --nwc-uri=- with the code on stdin.'); }
+            return 'readable';
+        });
+        $check('Schema', static function () use ($wpdb, &$lines): string {
+            $repo = self::repository();
+            $version = $repo->meta()->storedSchemaVersion();
+            $attention = $repo->connection()->query("SELECT reference FROM {$wpdb->prefix}openreceive_payments WHERE status = ? ORDER BY id LIMIT 50", ['attention']);
+            $lines[] = 'Attention orders (first 50): ' . implode(', ', array_column($attention, 'reference'));
+            $gate = $repo->connection()->query("SELECT value FROM {$wpdb->prefix}openreceive_meta WHERE `key` = ?", ['transaction_scan_gate']);
+            $claimed = json_decode($gate[0]['value'] ?? '{}', true)['claimed_at'] ?? null;
+            $lines[] = 'Last scan claim: ' . ($claimed ? gmdate('c', (int) $claimed) : 'none');
+            return (string) $version;
+        });
+        if (class_exists('WC_Payment_Gateway')) {
+            $service = null;
+            $check('Wallet preflight', static function () use (&$service): string { $service = self::service(); return 'passed'; });
+            if ($service !== null) {
+                $check('Price feed', static function () use ($service): string { $currency = get_woocommerce_currency(); $service->listRates(['currencies' => [$currency]]); return 'available for ' . $currency; });
+                // A set LSC code proves nothing about the provider, so ask each one for the catalog checkout lists.
+                foreach ($service->swapProviders() as $provider) {
+                    $check('Swap provider ' . $provider->name(), static fn (): string => self::swapProviderStatus($provider));
+                }
+            } else { $lines[] = 'Price feed: not checked because wallet configuration failed'; }
+            $check('Reconcile scheduled', static function (): string {
+                if (!function_exists('as_has_scheduled_action') || !as_has_scheduled_action('openreceive_reconcile', [], 'openreceive')) { throw new \RuntimeException('No reconcile action is scheduled. Load WordPress with WooCommerce active.'); }
+                return 'yes';
+            });
+        }
+        $lines[] = 'Settled orders awaiting completion are retried on checkout requests and scheduled reconciliation.';
+        return ['ok' => $ok, 'lines' => $lines];
+    }
+}

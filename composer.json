@@ -1,0 +1,46 @@
+{
+  "name": "openreceive/wordpress",
+  "description": "Accept Bitcoin Lightning payments in WooCommerce with your own wallet and existing database. Optional USDT, USDC, SOL and ETH swaps settle as BTC over Lightning.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": "^8.2",
+    "ext-sodium": "*",
+    "ext-gmp": "*",
+    "nyholm/psr7": "^1.8",
+    "openreceive/openreceive": "~0.4.22"
+  },
+  "require-dev": {
+    "brianhenryie/strauss": "^0.26",
+    "phpunit/phpunit": "^11.5"
+  },
+  "replace": {
+    "paragonie/sodium_compat": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "OpenReceive\\WP\\": "src/"
+    }
+  },
+  "extra": {
+    "strauss": {
+      "namespace_prefix": "OpenReceive\\WP\\Vendor\\",
+      "classmap_prefix": "OpenReceive_WP_Vendor_",
+      "constant_prefix": "",
+      "target_directory": "vendor-prefixed",
+      "update_call_sites": [
+        "src"
+      ],
+      "include_modified_date": false
+    }
+  },
+  "config": {
+    "platform": {
+      "php": "8.2.0"
+    },
+    "sort-packages": true
+  },
+  "scripts": {
+    "test": "phpunit"
+  }
+}

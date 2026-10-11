@@ -4,7 +4,7 @@
     'name' => 'openreceive/wordpress',
     'pretty_version' => 'dev-master',
     'version' => 'dev-master',
-    'reference' => 'ec26f237d2d35cec870eb71530fb7f39fd0f8baa',
+    'reference' => '62d80e1933633ec647e25e384b05965fe868b40e',
     'type' => 'wordpress-plugin',
     'install_path' => __DIR__ . '/../',
     'aliases' => 
@@ -124,9 +124,9 @@
     ),
     'openreceive/openreceive' => 
     array (
-      'pretty_version' => '0.4.22',
-      'version' => '0.4.22.0',
-      'reference' => '7719fff34b644709d65e6c90e447cd25e244cf05',
+      'pretty_version' => '0.4.23',
+      'version' => '0.4.23.0',
+      'reference' => 'eb3790bd65ee06deca1dbbc84801cbd1df4f2ae6',
       'type' => 'library',
       'install_path' => __DIR__ . '/../openreceive/openreceive',
       'aliases' => 

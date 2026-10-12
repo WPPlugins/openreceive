@@ -726,12 +726,12 @@
         },
         {
             "name": "openreceive/openreceive",
-            "version": "0.4.23",
-            "version_normalized": "0.4.23.0",
+            "version": "0.4.24",
+            "version_normalized": "0.4.24.0",
             "dist": {
                 "type": "path",
                 "url": "../engine",
-                "reference": "eb3790bd65ee06deca1dbbc84801cbd1df4f2ae6"
+                "reference": "ae935942fc8c67ab7061cb564472edce5aae406a"
             },
             "require": {
                 "brick/math": "^0.14.2 || ^0.15 || ^0.16 || ^0.17 || ^0.18 || ^0.19 || ^0.20 || ^1.0",
@@ -783,7 +783,7 @@
                 "MIT"
             ],
             "description": "Accept Bitcoin Lightning payments in PHP with your own wallet and existing database. Optional USDT, USDC, SOL and ETH swaps settle as BTC over Lightning.",
-            "homepage": "https://openreceive.org",
+            "homepage": "https://openreceive.org/integrations/php",
             "keywords": [
                 "bitcoin",
                 "checkout",
@@ -794,7 +794,8 @@
             ],
             "support": {
                 "issues": "https://github.com/OpenReceive/openreceive/issues",
-                "source": "https://github.com/OpenReceive/openreceive"
+                "source": "https://github.com/OpenReceive/openreceive",
+                "docs": "https://openreceive.org/guides/quickstart-php"
             },
             "transport-options": {
                 "symlink": false,

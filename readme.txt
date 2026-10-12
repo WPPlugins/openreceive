@@ -5,7 +5,7 @@ Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.2
 Requires Plugins: woocommerce
-Stable tag: 0.4.23
+Stable tag: 0.4.24
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,8 @@ Optional swaps let customers pay with USDT, USDC, SOL, and ETH through your conf
 * 64-bit PHP 8.2 or newer with the GMP and sodium extensions. Many hosts do not enable GMP by default; https://openreceive.org/guides/wordpress-hosting explains how to check and enable it.
 * MySQL 8 or MariaDB 10.5+. WordPress on SQLite is not supported.
 * WooCommerce 9 or newer.
+
+Overview: https://openreceive.org/integrations/woocommerce
 
 Documentation: https://openreceive.org/guides/quickstart-woocommerce
 

@@ -222,6 +222,7 @@ return array(
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Storage\\Timestamps' => $vendorDir . '/openreceive/openreceive/src/Storage/Timestamps.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Support\\Integers' => $vendorDir . '/openreceive/openreceive/src/Support/Integers.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Support\\Records' => $vendorDir . '/openreceive/openreceive/src/Support/Records.php',
+    'OpenReceive\\WP\\Vendor\\OpenReceive\\Support\\SharedCache' => $vendorDir . '/openreceive/openreceive/src/Support/SharedCache.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\Assets' => $vendorDir . '/openreceive/openreceive/src/Swap/Assets.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\Base58' => $vendorDir . '/openreceive/openreceive/src/Swap/Base58.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\FixedFloatApiError' => $vendorDir . '/openreceive/openreceive/src/Swap/FixedFloatApiError.php',

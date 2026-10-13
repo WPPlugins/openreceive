@@ -726,12 +726,12 @@
         },
         {
             "name": "openreceive/openreceive",
-            "version": "0.4.24",
-            "version_normalized": "0.4.24.0",
+            "version": "0.4.25",
+            "version_normalized": "0.4.25.0",
             "dist": {
                 "type": "path",
                 "url": "../engine",
-                "reference": "ae935942fc8c67ab7061cb564472edce5aae406a"
+                "reference": "183020017cfe432f858867d7e41923d51bc07b1a"
             },
             "require": {
                 "brick/math": "^0.14.2 || ^0.15 || ^0.16 || ^0.17 || ^0.18 || ^0.19 || ^0.20 || ^1.0",

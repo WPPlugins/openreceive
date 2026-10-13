@@ -4,7 +4,7 @@
 
 namespace OpenReceive\WP\Vendor\Composer\Autoload;
 
-class ComposerStaticInit18b71df09e6be8e95492db1678848d28
+class ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7
 {
     public static $files = array (
         '7c44631e29468a4a21acac039a0df547' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -384,6 +384,7 @@ class ComposerStaticInit18b71df09e6be8e95492db1678848d28
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Storage\\Timestamps' => __DIR__ . '/..' . '/openreceive/openreceive/src/Storage/Timestamps.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Support\\Integers' => __DIR__ . '/..' . '/openreceive/openreceive/src/Support/Integers.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Support\\Records' => __DIR__ . '/..' . '/openreceive/openreceive/src/Support/Records.php',
+        'OpenReceive\\WP\\Vendor\\OpenReceive\\Support\\SharedCache' => __DIR__ . '/..' . '/openreceive/openreceive/src/Support/SharedCache.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\Assets' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/Assets.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\Base58' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/Base58.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\FixedFloatApiError' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/FixedFloatApiError.php',
@@ -586,9 +587,9 @@ class ComposerStaticInit18b71df09e6be8e95492db1678848d28
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit18b71df09e6be8e95492db1678848d28::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit18b71df09e6be8e95492db1678848d28::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit18b71df09e6be8e95492db1678848d28::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7::$classMap;
 
         }, null, ClassLoader::class);
     }

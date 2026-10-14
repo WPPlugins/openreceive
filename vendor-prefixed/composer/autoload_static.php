@@ -4,7 +4,7 @@
 
 namespace OpenReceive\WP\Vendor\Composer\Autoload;
 
-class ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7
+class ComposerStaticInit86c84eec2d12b88732974c37da5e2e3b
 {
     public static $files = array (
         '7c44631e29468a4a21acac039a0df547' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -322,6 +322,7 @@ class ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Http\\TransportException' => __DIR__ . '/..' . '/openreceive/openreceive/src/Http/TransportException.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Kernel' => __DIR__ . '/..' . '/openreceive/openreceive/src/Kernel.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Money\\Money' => __DIR__ . '/..' . '/openreceive/openreceive/src/Money/Money.php',
+        'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\CachedWalletInfo' => __DIR__ . '/..' . '/openreceive/openreceive/src/Nwc/CachedWalletInfo.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\CodedError' => __DIR__ . '/..' . '/openreceive/openreceive/src/Nwc/CodedError.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Errors' => __DIR__ . '/..' . '/openreceive/openreceive/src/Nwc/Errors.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Info' => __DIR__ . '/..' . '/openreceive/openreceive/src/Nwc/Info.php',
@@ -382,6 +383,7 @@ class ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Storage\\PdoConnection' => __DIR__ . '/..' . '/openreceive/openreceive/src/Storage/PdoConnection.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Storage\\SqlPaymentRepository' => __DIR__ . '/..' . '/openreceive/openreceive/src/Storage/SqlPaymentRepository.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Storage\\Timestamps' => __DIR__ . '/..' . '/openreceive/openreceive/src/Storage/Timestamps.php',
+        'OpenReceive\\WP\\Vendor\\OpenReceive\\Support\\FileSharedCache' => __DIR__ . '/..' . '/openreceive/openreceive/src/Support/FileSharedCache.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Support\\Integers' => __DIR__ . '/..' . '/openreceive/openreceive/src/Support/Integers.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Support\\Records' => __DIR__ . '/..' . '/openreceive/openreceive/src/Support/Records.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Support\\SharedCache' => __DIR__ . '/..' . '/openreceive/openreceive/src/Support/SharedCache.php',
@@ -587,9 +589,9 @@ class ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit05e22fdbab2d7852316f2caab33e5ac7::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit86c84eec2d12b88732974c37da5e2e3b::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit86c84eec2d12b88732974c37da5e2e3b::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit86c84eec2d12b88732974c37da5e2e3b::$classMap;
 
         }, null, ClassLoader::class);
     }

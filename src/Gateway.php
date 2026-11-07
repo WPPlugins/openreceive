@@ -83,22 +83,21 @@ final class Gateway extends \WC_Payment_Gateway
         try {
             foreach ($this->form_fields as $key => $field) { $next[$key] = $this->get_field_value($key, $field, $this->get_post_data()); }
             Configuration::save($next);
-        } catch (\Throwable) {
-            \WC_Admin_Settings::add_error(__('OpenReceive settings were not saved. Check the receive-only NWC code, relay access and optional LSC codes. Spend-capable wallets require the explicit override.', 'openreceive'));
+        } catch (\Throwable $error) {
+            // The codes as entered, so the reason never shows them.
+            try { $values = array_values(Secrets::environment($next)); } catch (\Throwable) { $values = []; }
+            \WC_Admin_Settings::add_error(Configuration::saveFailure($error, $values,
+                __('OpenReceive settings were not saved. Check the receive-only NWC code, relay access and optional LSC codes. Spend-capable wallets require the explicit override.', 'openreceive')));
             return false;
         }
         $this->settings = $next;
         return true;
     }
 
+    /** No network call: see Plugin::checkoutAvailable. */
     public function is_available()
     {
-        if (!parent::is_available()) { return false; }
-        try {
-            Plugin::repository();
-            Plugin::engine()->service()->listRates(['currencies' => [get_woocommerce_currency()]]);
-            return true;
-        } catch (\Throwable) { return false; }
+        return parent::is_available() && Plugin::checkoutAvailable((string) get_woocommerce_currency());
     }
 
     public function process_payment($order_id)
@@ -154,7 +153,7 @@ final class Gateway extends \WC_Payment_Gateway
     public function admin_options()
     {
         // WooCommerce's Payments list offers Enable before any code is saved;
-        // checkout leaves the method out until the wallet answers.
+        // checkout leaves the method out until a code is saved.
         try { $unset = Secrets::environment($this->settings)['NWC_URI'] === '' && !Plugin::testkit(); } catch (\Throwable) { $unset = false; }
         if ($unset) { $this->form_fields['enabled']['description'] = __('Enter your NWC code below first. Checkout offers this method once a code is saved.', 'openreceive'); }
         parent::admin_options();

@@ -41,19 +41,15 @@ final class EddGateway
     }
 
     /**
-     * Checkout offers the method only once the wallet code is saved and the
-     * price feed answers for the store currency, as the WooCommerce gateway does.
+     * Checkout offers the method once the wallet code is saved, as the
+     * WooCommerce gateway does, with no network call: see Plugin::checkoutAvailable.
      *
      * @param array<string, mixed> $gateways
      */
     public static function available(array $gateways): array
     {
         if (!isset($gateways[self::ID]) || is_admin()) { return $gateways; }
-        try {
-            if (Secrets::environment()['NWC_URI'] === '' && !Plugin::testkit()) { throw new \RuntimeException('No wallet code.'); }
-            Plugin::repository();
-            Plugin::engine()->service()->listRates(['currencies' => [strtoupper((string) edd_get_currency())]]);
-        } catch (\Throwable) { unset($gateways[self::ID]); }
+        if (!Plugin::checkoutAvailable((string) edd_get_currency())) { unset($gateways[self::ID]); }
         return $gateways;
     }
 
@@ -215,7 +211,8 @@ final class EddGateway
             if (isset($posted['title']) && is_string($posted['title'])) { $settings['title'] = sanitize_text_field($posted['title']); }
             Configuration::save($settings);
         } catch (\Throwable $error) {
-            add_settings_error('edd-notices', 'openreceive', __('OpenReceive settings were not saved:', 'openreceive') . ' ' . Configuration::errorMessage($error, $values));
+            // Easy Digital Downloads prints settings errors as HTML (through wp_kses); the reason is plain text.
+            add_settings_error('edd-notices', 'openreceive', esc_html(Configuration::saveFailure($error, $values, __('OpenReceive settings were not saved:', 'openreceive'))));
         }
         return $input;
     }

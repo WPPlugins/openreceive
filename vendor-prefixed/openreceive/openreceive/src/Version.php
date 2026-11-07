@@ -10,5 +10,5 @@ namespace OpenReceive\WP\Vendor\OpenReceive;
  */
 final class Version
 {
-    public const VERSION = '0.4.31';
+    public const VERSION = '0.4.32';
 }

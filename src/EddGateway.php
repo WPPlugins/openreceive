@@ -212,7 +212,8 @@ final class EddGateway
             Configuration::save($settings);
         } catch (\Throwable $error) {
             // Easy Digital Downloads prints settings errors as HTML (through wp_kses); the reason is plain text.
-            add_settings_error('edd-notices', 'openreceive', esc_html(Configuration::saveFailure($error, $values, __('OpenReceive settings were not saved:', 'openreceive'))));
+            // Under the id of the store's own "Settings updated." notice, which it adds next and drops as a duplicate.
+            add_settings_error('edd-notices', 'edd-notices', esc_html(Configuration::saveFailure($error, $values, __('OpenReceive settings were not saved:', 'openreceive'))));
         }
         return $input;
     }

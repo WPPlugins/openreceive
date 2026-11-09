@@ -7,7 +7,9 @@ namespace OpenReceive\WP\Vendor\OpenReceive\Nwc\Transport;
 use OpenReceive\WP\Vendor\GuzzleHttp\Client;
 use OpenReceive\WP\Vendor\GuzzleHttp\Handler\StreamHandler;
 use OpenReceive\WP\Vendor\GuzzleHttp\HandlerStack;
+use OpenReceive\WP\Vendor\GuzzleHttp\Middleware;
 use OpenReceive\WP\Vendor\OpenReceive\Nwc\WalletUnavailableError;
+use OpenReceive\WP\Vendor\Psr\Http\Message\ResponseInterface;
 use OpenReceive\WP\Vendor\Psr\Http\Message\StreamInterface;
 use OpenReceive\WP\Vendor\Valtzu\WebSocketMiddleware\WebSocketMiddleware;
 
@@ -106,6 +108,10 @@ final class RelayConnector
     {
         $stack = new HandlerStack(new StreamHandler());
         $stack->unshift(new WebSocketMiddleware());
+        // Pushed after, so it sits nearer the socket than the websocket reader.
+        $stack->push(Middleware::mapResponse(static fn (ResponseInterface $response): ResponseInterface => $response->getStatusCode() === 101
+            ? $response->withBody(new WholeFrameStream($response->getBody()))
+            : $response));
         $client = new Client(['handler' => $stack, 'timeout' => $timeout, 'connect_timeout' => $timeout]);
         $response = $client->requestAsync('GET', $relay)->wait();
         if ($response->getStatusCode() !== 101) {

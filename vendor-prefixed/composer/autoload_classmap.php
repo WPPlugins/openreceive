@@ -173,6 +173,7 @@ return array(
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Transport\\NotificationListener' => $vendorDir . '/openreceive/openreceive/src/Nwc/Transport/NotificationListener.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Transport\\RelayConnector' => $vendorDir . '/openreceive/openreceive/src/Nwc/Transport/RelayConnector.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Transport\\RelayRpcClient' => $vendorDir . '/openreceive/openreceive/src/Nwc/Transport/RelayRpcClient.php',
+    'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Transport\\WholeFrameStream' => $vendorDir . '/openreceive/openreceive/src/Nwc/Transport/WholeFrameStream.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Uri' => $vendorDir . '/openreceive/openreceive/src/Nwc/Uri.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\WalletUnavailableError' => $vendorDir . '/openreceive/openreceive/src/Nwc/WalletUnavailableError.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\PaymentSettlement' => $vendorDir . '/openreceive/openreceive/src/PaymentSettlement.php',

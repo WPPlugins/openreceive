@@ -4,7 +4,7 @@
 
 namespace OpenReceive\WP\Vendor\Composer\Autoload;
 
-class ComposerStaticInit7069dcdfbc849d054a66887a25a54a6e
+class ComposerStaticInita7404b6c99e30ee445de7316fec35070
 {
     public static $files = array (
         '7c44631e29468a4a21acac039a0df547' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -335,6 +335,7 @@ class ComposerStaticInit7069dcdfbc849d054a66887a25a54a6e
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Transport\\NotificationListener' => __DIR__ . '/..' . '/openreceive/openreceive/src/Nwc/Transport/NotificationListener.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Transport\\RelayConnector' => __DIR__ . '/..' . '/openreceive/openreceive/src/Nwc/Transport/RelayConnector.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Transport\\RelayRpcClient' => __DIR__ . '/..' . '/openreceive/openreceive/src/Nwc/Transport/RelayRpcClient.php',
+        'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Transport\\WholeFrameStream' => __DIR__ . '/..' . '/openreceive/openreceive/src/Nwc/Transport/WholeFrameStream.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\Uri' => __DIR__ . '/..' . '/openreceive/openreceive/src/Nwc/Uri.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Nwc\\WalletUnavailableError' => __DIR__ . '/..' . '/openreceive/openreceive/src/Nwc/WalletUnavailableError.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\PaymentSettlement' => __DIR__ . '/..' . '/openreceive/openreceive/src/PaymentSettlement.php',
@@ -589,9 +590,9 @@ class ComposerStaticInit7069dcdfbc849d054a66887a25a54a6e
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit7069dcdfbc849d054a66887a25a54a6e::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit7069dcdfbc849d054a66887a25a54a6e::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit7069dcdfbc849d054a66887a25a54a6e::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInita7404b6c99e30ee445de7316fec35070::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInita7404b6c99e30ee445de7316fec35070::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInita7404b6c99e30ee445de7316fec35070::$classMap;
 
         }, null, ClassLoader::class);
     }

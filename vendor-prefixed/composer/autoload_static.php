@@ -4,7 +4,7 @@
 
 namespace OpenReceive\WP\Vendor\Composer\Autoload;
 
-class ComposerStaticInit07516a1b0a944b4203ae26f64d6a0cad
+class ComposerStaticInitfc60d34dff7426dee0c2566b3e50a283
 {
     public static $files = array (
         '7c44631e29468a4a21acac039a0df547' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -590,9 +590,9 @@ class ComposerStaticInit07516a1b0a944b4203ae26f64d6a0cad
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit07516a1b0a944b4203ae26f64d6a0cad::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit07516a1b0a944b4203ae26f64d6a0cad::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit07516a1b0a944b4203ae26f64d6a0cad::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitfc60d34dff7426dee0c2566b3e50a283::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitfc60d34dff7426dee0c2566b3e50a283::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitfc60d34dff7426dee0c2566b3e50a283::$classMap;
 
         }, null, ClassLoader::class);
     }

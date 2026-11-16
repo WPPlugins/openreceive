@@ -4,7 +4,7 @@
 
 namespace OpenReceive\WP\Vendor\Composer\Autoload;
 
-class ComposerStaticInitfc60d34dff7426dee0c2566b3e50a283
+class ComposerStaticInitecd70d5b4829e745991a2a063a1e4796
 {
     public static $files = array (
         '7c44631e29468a4a21acac039a0df547' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -393,12 +393,14 @@ class ComposerStaticInitfc60d34dff7426dee0c2566b3e50a283
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\FixedFloatApiError' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/FixedFloatApiError.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\FixedFloatProvider' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/FixedFloatProvider.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\FixedFloatRates' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/FixedFloatRates.php',
+        'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\GuardedSwapProvider' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/GuardedSwapProvider.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\Keccak256' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/Keccak256.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\LscUri' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/LscUri.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\StateTable' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/StateTable.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\Swap' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/Swap.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapAddress' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/SwapAddress.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProvider' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/SwapProvider.php',
+        'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProviderLimits' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/SwapProviderLimits.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProviderRuntime' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/SwapProviderRuntime.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\TransientCache' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/TransientCache.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\WeightBudget' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/WeightBudget.php',
@@ -590,9 +592,9 @@ class ComposerStaticInitfc60d34dff7426dee0c2566b3e50a283
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitfc60d34dff7426dee0c2566b3e50a283::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitfc60d34dff7426dee0c2566b3e50a283::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitfc60d34dff7426dee0c2566b3e50a283::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitecd70d5b4829e745991a2a063a1e4796::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitecd70d5b4829e745991a2a063a1e4796::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitecd70d5b4829e745991a2a063a1e4796::$classMap;
 
         }, null, ClassLoader::class);
     }

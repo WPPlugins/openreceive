@@ -1,10 +1,10 @@
 === OpenReceive – Crypto Payments for WooCommerce & Easy Digital Downloads (Bitcoin, USDT, USDC) ===
 Contributors: openreceive
-Tags: crypto, bitcoin, usdt, woocommerce, payment gateway
+Tags: bitcoin, lightning, usdt, accept-bitcoin, crypto-payments
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.5.0
+Stable tag: 0.6.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 

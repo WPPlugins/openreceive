@@ -4,7 +4,7 @@
 
 namespace OpenReceive\WP\Vendor\Composer\Autoload;
 
-class ComposerStaticInitecd70d5b4829e745991a2a063a1e4796
+class ComposerStaticInitb695ecad22d0cbcb3096ab5e3af15182
 {
     public static $files = array (
         '7c44631e29468a4a21acac039a0df547' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -401,6 +401,7 @@ class ComposerStaticInitecd70d5b4829e745991a2a063a1e4796
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapAddress' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/SwapAddress.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProvider' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/SwapProvider.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProviderLimits' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/SwapProviderLimits.php',
+        'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProviderLocalBudget' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/SwapProviderLocalBudget.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProviderRuntime' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/SwapProviderRuntime.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\TransientCache' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/TransientCache.php',
         'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\WeightBudget' => __DIR__ . '/..' . '/openreceive/openreceive/src/Swap/WeightBudget.php',
@@ -592,9 +593,9 @@ class ComposerStaticInitecd70d5b4829e745991a2a063a1e4796
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitecd70d5b4829e745991a2a063a1e4796::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitecd70d5b4829e745991a2a063a1e4796::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitecd70d5b4829e745991a2a063a1e4796::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitb695ecad22d0cbcb3096ab5e3af15182::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitb695ecad22d0cbcb3096ab5e3af15182::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitb695ecad22d0cbcb3096ab5e3af15182::$classMap;
 
         }, null, ClassLoader::class);
     }

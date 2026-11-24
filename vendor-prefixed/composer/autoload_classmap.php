@@ -239,6 +239,7 @@ return array(
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapAddress' => $vendorDir . '/openreceive/openreceive/src/Swap/SwapAddress.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProvider' => $vendorDir . '/openreceive/openreceive/src/Swap/SwapProvider.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProviderLimits' => $vendorDir . '/openreceive/openreceive/src/Swap/SwapProviderLimits.php',
+    'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProviderLocalBudget' => $vendorDir . '/openreceive/openreceive/src/Swap/SwapProviderLocalBudget.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\SwapProviderRuntime' => $vendorDir . '/openreceive/openreceive/src/Swap/SwapProviderRuntime.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\TransientCache' => $vendorDir . '/openreceive/openreceive/src/Swap/TransientCache.php',
     'OpenReceive\\WP\\Vendor\\OpenReceive\\Swap\\WeightBudget' => $vendorDir . '/openreceive/openreceive/src/Swap/WeightBudget.php',

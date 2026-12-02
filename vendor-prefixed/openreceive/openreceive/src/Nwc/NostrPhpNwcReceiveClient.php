@@ -31,17 +31,16 @@ final class NostrPhpNwcReceiveClient implements ReceiveNwcClient
     /** @var array<string, mixed>|null */
     private ?array $infoCache = null;
 
+    // $logger stays in the signature: hosts pass one positionally before $client.
+    // @phpstan-ignore constructor.unusedParameter
     public function __construct(string $connectionUri, ?LoggerInterface $logger = null, ?NwcClient $client = null)
     {
         $this->connection = Uri::parse($connectionUri);
         $this->redactedConnectionUri = $this->connection['redacted'];
         $this->client = $client;
         $this->rpc = new RelayRpcClient($this->connection);
-        try {
-            $logger?->debug('[openreceive] receive-only wallet transport configured', ['relay_count' => count($this->connection['relays'])]);
-        } catch (\Throwable) {
-            // Optional diagnostic sinks cannot prevent wallet configuration.
-        }
+        // No log line here: hosts build a client for every request and every
+        // scheduled pass, and a line a minute fills a host's log for nothing.
     }
 
     public function makeInvoice(array $request): array
